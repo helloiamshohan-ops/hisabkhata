@@ -2,7 +2,8 @@ package com.hisabkhata.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
@@ -68,8 +70,6 @@ import com.hisabkhata.app.ui.screens.ShopDetailScreen
 import com.hisabkhata.app.ui.screens.ShopFormScreen
 import com.hisabkhata.app.ui.screens.TransactionsScreen
 import com.hisabkhata.app.ui.screens.TxFormScreen
-import com.hisabkhata.app.data.ThemeMode
-import com.hisabkhata.app.ui.theme.GradientDark
 import com.hisabkhata.app.ui.theme.GradientLight
 import com.hisabkhata.app.ui.theme.HisabKhataTheme
 
@@ -97,17 +97,12 @@ fun HisabApp(vm: AppViewModel) {
     }
 
     HisabKhataTheme(themeMode = state.settings.themeMode) {
-        val darkTheme = when (state.settings.themeMode) {
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-        }
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        if (darkTheme) GradientDark else GradientLight
+                        GradientLight
                     )
                 ),
             color = Color.Transparent
@@ -179,7 +174,7 @@ fun HisabApp(vm: AppViewModel) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .navigationBarsPadding()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
                             contentAlignment = Alignment.TopCenter
                         ) {
                             Surface(
@@ -188,7 +183,7 @@ fun HisabApp(vm: AppViewModel) {
                                 shadowElevation = 10.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 24.dp)
+                                    .padding(top = 20.dp)
                             ) {
                                 NavigationBar(
                                     containerColor = Color.Transparent,
@@ -204,7 +199,10 @@ fun HisabApp(vm: AppViewModel) {
                                                     contentDescription = tab.label
                                                 )
                                             },
-                                            label = { Text(tab.label, maxLines = 1) }
+                                            label = { Text(tab.label, maxLines = 1) },
+                                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                                indicatorColor = Color.Transparent
+                                            )
                                         )
                                     }
                                 }
@@ -244,7 +242,7 @@ fun HisabApp(vm: AppViewModel) {
                                 navigate(Screen.Main(Tab.HOME))
                             }
                             is Screen.Main -> when (screen.tab) {
-                                Tab.HOME -> DashboardScreen(state, ::navigate)
+                                Tab.HOME -> DashboardScreen(vm, state, ::navigate)
                                 Tab.KHATA -> KhataScreen(state, ::navigate)
                                 Tab.TRANSACTIONS ->
                                     TransactionsScreen(vm, state, ::navigate)
@@ -294,19 +292,23 @@ fun HisabApp(vm: AppViewModel) {
                     onDismissRequest = { showQuickActions = false },
                     title = { Text("নতুন লেনদেন") },
                     text = {
-                        Column {
+                        Column(
+                            modifier = Modifier.heightIn(max = 440.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                        ) {
                             actions.forEach { (label, target) ->
-                                TextButton(
+                                androidx.compose.material3.OutlinedButton(
                                     onClick = {
                                         showQuickActions = false
                                         navigate(target)
                                     },
-                                    modifier = Modifier.widthIn(min = 240.dp)
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(14.dp)
                                 ) {
-                                    Text(
-                                        label,
-                                        style = MaterialTheme.typography.titleSmall
-                                    )
+                                    Icon(Icons.Filled.Add, contentDescription = null)
+                                    androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                                    Text(label, style = MaterialTheme.typography.titleSmall)
                                 }
                             }
                         }

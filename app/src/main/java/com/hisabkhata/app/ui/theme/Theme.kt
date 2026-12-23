@@ -1,6 +1,5 @@
 package com.hisabkhata.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -125,13 +124,8 @@ private val DarkColors = darkColorScheme(
 
 @Composable
 fun HisabKhataTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
-    val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
     MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
+        colorScheme = LightColors,
         typography = typography(),
         content = content
     )

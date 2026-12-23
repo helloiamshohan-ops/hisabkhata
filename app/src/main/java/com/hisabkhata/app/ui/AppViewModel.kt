@@ -191,6 +191,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // Settings
     fun setUserName(name: String) = run("নাম সংরক্ষিত হয়েছে") { settingsStore.setUserName(name) }
+    fun setProfileImageUri(uri: String?) = run("প্রোফাইল ছবি হালনাগাদ হয়েছে") {
+        settingsStore.setProfileImageUri(uri)
+    }
     fun setThemeMode(mode: ThemeMode) = run { settingsStore.setThemeMode(mode) }
     fun setBanglaDigits(v: Boolean) = run { settingsStore.setBanglaDigits(v) }
     fun setWeekStartSaturday(v: Boolean) = run { settingsStore.setWeekStartSaturday(v) }

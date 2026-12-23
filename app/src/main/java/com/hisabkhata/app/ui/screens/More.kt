@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.hisabkhata.app.data.Category
 import com.hisabkhata.app.data.Reminder
-import com.hisabkhata.app.data.ThemeMode
 import com.hisabkhata.app.domain.Money
 import com.hisabkhata.app.domain.formatBanglaDate
 import com.hisabkhata.app.ui.AppState
@@ -188,7 +187,7 @@ fun MoreScreen(vm: AppViewModel, state: AppState, navigate: (Screen) -> Unit) {
                     }
                     HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
                     MenuRow(Icons.Filled.Settings, "সেটিংস",
-                        "নাম, থিম, সংখ্যা, সপ্তাহের শুরু, পিন লক") {
+                        "নাম, সংখ্যা, সপ্তাহের শুরু, পিন লক") {
                         navigate(Screen.Settings)
                     }
                     HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
@@ -298,23 +297,11 @@ fun SettingsScreen(vm: AppViewModel, state: AppState, onBack: () -> Unit, onAbou
             ) { Text("নাম সংরক্ষণ করুন") }
 
             SectionTitle("থিম")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = settings.themeMode == ThemeMode.SYSTEM,
-                    onClick = { vm.setThemeMode(ThemeMode.SYSTEM) },
-                    label = { Text("ফোনের মতো") }
-                )
-                FilterChip(
-                    selected = settings.themeMode == ThemeMode.LIGHT,
-                    onClick = { vm.setThemeMode(ThemeMode.LIGHT) },
-                    label = { Text("হালকা") }
-                )
-                FilterChip(
-                    selected = settings.themeMode == ThemeMode.DARK,
-                    onClick = { vm.setThemeMode(ThemeMode.DARK) },
-                    label = { Text("গাঢ় (ডার্ক)") }
-                )
-            }
+            Text(
+                "হিসাবখাতা এখন সবসময় হালকা থিমে চলবে।",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -428,22 +415,47 @@ fun SettingsScreen(vm: AppViewModel, state: AppState, onBack: () -> Unit, onAbou
 private fun PinSetDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
     var pin by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
+    var showPin by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("পিন সেট করুন") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                BanglaTextField(
-                    pin, { pin = it.filter { c -> c.isDigit() }.take(8); error = null },
-                    label = "নতুন পিন (৪–৮ সংখ্যা)",
-                    keyboardType = KeyboardType.NumberPassword
+                androidx.compose.material3.OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it.filter { c -> c.isDigit() }.take(8); error = null },
+                    label = { Text("নতুন পিন (৪–৮ সংখ্যা)") },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    visualTransformation = if (showPin) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { showPin = !showPin }) {
+                            Icon(
+                                if (showPin) androidx.compose.material.icons.Icons.Filled.VisibilityOff
+                                else androidx.compose.material.icons.Icons.Filled.Visibility,
+                                contentDescription = if (showPin) "পিন লুকান" else "পিন দেখান"
+                            )
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
                 )
-                BanglaTextField(
-                    confirm,
-                    { confirm = it.filter { c -> c.isDigit() }.take(8); error = null },
-                    label = "আবার পিন লিখুন",
-                    keyboardType = KeyboardType.NumberPassword
+                androidx.compose.material3.OutlinedTextField(
+                    value = confirm,
+                    onValueChange = { confirm = it.filter { c -> c.isDigit() }.take(8); error = null },
+                    label = { Text("আবার পিন লিখুন") },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    visualTransformation = if (showPin) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
                 )
                 if (error != null) {
                     Text(error!!, color = ExpenseColor,

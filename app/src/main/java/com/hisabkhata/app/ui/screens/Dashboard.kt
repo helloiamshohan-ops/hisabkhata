@@ -1,6 +1,12 @@
 package com.hisabkhata.app.ui.screens
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,11 +50,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,6 +68,7 @@ import com.hisabkhata.app.domain.Finance
 import com.hisabkhata.app.domain.TxType
 import com.hisabkhata.app.domain.formatBanglaDate
 import com.hisabkhata.app.ui.AppState
+import com.hisabkhata.app.ui.AppViewModel
 import com.hisabkhata.app.ui.Screen
 import com.hisabkhata.app.ui.Tab
 import com.hisabkhata.app.ui.components.AppCard
@@ -72,13 +83,26 @@ import com.hisabkhata.app.ui.theme.ExpenseColor
 import com.hisabkhata.app.ui.theme.IncomeColor
 import com.hisabkhata.app.ui.theme.PayableColor
 import com.hisabkhata.app.ui.theme.ReceivableColor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun DashboardScreen(state: AppState, navigate: (Screen) -> Unit) {
+fun DashboardScreen(vm: AppViewModel, state: AppState, navigate: (Screen) -> Unit) {
+    val context = LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            vm.setProfileImageUri(uri.toString())
+        }
+    }
     val bangla = state.settings.banglaDigits
     val zone = ZoneId.of("Asia/Dhaka")
     val today = LocalDate.now(zone)
@@ -140,18 +164,11 @@ fun DashboardScreen(state: AppState, navigate: (Screen) -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .clickable { navigate(Screen.Settings) }
-                        .semantics { contentDescription = "আপনার তথ্য ও সেটিংস" },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Avatar(
-                        state.settings.userName.ifBlank { "হিসাবখাতা" }, 52
-                    )
-                }
+                ProfilePhotoAvatar(
+                    uri = state.settings.profileImageUri,
+                    name = state.settings.userName.ifBlank { "হিসাবখাতা" },
+                    onClick = { photoPicker.launch(arrayOf("image/*")) }
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -321,7 +338,8 @@ fun DashboardScreen(state: AppState, navigate: (Screen) -> Unit) {
                             "ধার ফেরত পাওয়া আয় নয়, ধার নেওয়াও আয় নয়।",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.padding(top = 8.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
             }
@@ -652,6 +670,38 @@ fun DashboardScreen(state: AppState, navigate: (Screen) -> Unit) {
     }
 }
 
+
+@Composable
+private fun ProfilePhotoAvatar(uri: String?, name: String, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = uri) {
+        value = if (uri.isNullOrBlank()) null else withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(Uri.parse(uri))?.use {
+                    BitmapFactory.decodeStream(it)
+                }
+            }.getOrNull()
+        }
+    }
+    Box(
+        modifier = Modifier.size(52.dp).clip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "প্রোফাইল ছবি পরিবর্তন করুন" },
+        contentAlignment = Alignment.Center
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap!!.asImageBitmap(),
+                contentDescription = name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(CircleShape)
+            )
+        } else {
+            Avatar(name, 52)
+        }
+    }
+}
+
 @Composable
 private fun QuickAction(
     label: String,
@@ -679,7 +729,8 @@ private fun QuickAction(
         Spacer(Modifier.height(8.dp))
         Text(
             label, style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold, maxLines = 1
+            fontWeight = FontWeight.SemiBold, maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
