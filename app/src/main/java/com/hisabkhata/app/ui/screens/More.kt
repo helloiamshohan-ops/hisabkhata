@@ -188,7 +188,7 @@ fun MoreScreen(vm: AppViewModel, state: AppState, navigate: (Screen) -> Unit) {
                     }
                     HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
                     MenuRow(Icons.Filled.Settings, "সেটিংস",
-                        "নাম, থিম, সংখ্যা, সপ্তাহের শুরু, পিন লক") {
+                        "নাম, সংখ্যা, সপ্তাহের শুরু, পিন লক") {
                         navigate(Screen.Settings)
                     }
                     HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
@@ -298,6 +298,12 @@ fun SettingsScreen(vm: AppViewModel, state: AppState, onBack: () -> Unit, onAbou
             ) { Text("নাম সংরক্ষণ করুন") }
 
             SectionTitle("থিম")
+            Text(
+                "হিসাবখাতা এখন সবসময় হালকা থিমে চলবে।",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = settings.themeMode == ThemeMode.SYSTEM,
