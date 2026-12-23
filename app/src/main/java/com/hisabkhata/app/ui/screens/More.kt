@@ -415,22 +415,47 @@ fun SettingsScreen(vm: AppViewModel, state: AppState, onBack: () -> Unit, onAbou
 private fun PinSetDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
     var pin by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
+    var showPin by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("পিন সেট করুন") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                BanglaTextField(
-                    pin, { pin = it.filter { c -> c.isDigit() }.take(8); error = null },
-                    label = "নতুন পিন (৪–৮ সংখ্যা)",
-                    keyboardType = KeyboardType.NumberPassword
+                androidx.compose.material3.OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it.filter { c -> c.isDigit() }.take(8); error = null },
+                    label = { Text("নতুন পিন (৪–৮ সংখ্যা)") },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    visualTransformation = if (showPin) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { showPin = !showPin }) {
+                            Icon(
+                                if (showPin) androidx.compose.material.icons.Icons.Filled.VisibilityOff
+                                else androidx.compose.material.icons.Icons.Filled.Visibility,
+                                contentDescription = if (showPin) "পিন লুকান" else "পিন দেখান"
+                            )
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
                 )
-                BanglaTextField(
-                    confirm,
-                    { confirm = it.filter { c -> c.isDigit() }.take(8); error = null },
-                    label = "আবার পিন লিখুন",
-                    keyboardType = KeyboardType.NumberPassword
+                androidx.compose.material3.OutlinedTextField(
+                    value = confirm,
+                    onValueChange = { confirm = it.filter { c -> c.isDigit() }.take(8); error = null },
+                    label = { Text("আবার পিন লিখুন") },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    visualTransformation = if (showPin) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
                 )
                 if (error != null) {
                     Text(error!!, color = ExpenseColor,
