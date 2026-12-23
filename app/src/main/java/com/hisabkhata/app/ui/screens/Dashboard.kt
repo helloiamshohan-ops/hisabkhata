@@ -72,6 +72,7 @@ import com.hisabkhata.app.ui.AppViewModel
 import com.hisabkhata.app.ui.Screen
 import com.hisabkhata.app.ui.Tab
 import com.hisabkhata.app.ui.components.AppCard
+import com.hisabkhata.app.ui.components.Avatar
 import com.hisabkhata.app.ui.theme.HeroGradient
 import com.hisabkhata.app.ui.components.EmptyState
 import com.hisabkhata.app.ui.components.SectionTitle
