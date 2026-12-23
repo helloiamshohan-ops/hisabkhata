@@ -44,7 +44,7 @@ class SettingsStore(private val context: Context) {
             userName = prefs[Keys.userName] ?: "",
             profileImageUri = prefs[Keys.profileImageUri],
             themeMode = runCatching {
-                ThemeMode.valueOf(prefs[Keys.themeMode] ?: "SYSTEM")
+                ThemeMode.valueOf(prefs[Keys.themeMode] ?: "LIGHT")
             }.getOrDefault(ThemeMode.LIGHT),
             banglaDigits = prefs[Keys.banglaDigits] ?: true,
             weekStartSaturday = prefs[Keys.weekStartSaturday] ?: true,
