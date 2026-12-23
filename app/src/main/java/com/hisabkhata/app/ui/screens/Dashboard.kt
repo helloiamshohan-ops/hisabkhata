@@ -337,7 +337,8 @@ fun DashboardScreen(vm: AppViewModel, state: AppState, navigate: (Screen) -> Uni
                             "ধার ফেরত পাওয়া আয় নয়, ধার নেওয়াও আয় নয়।",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.padding(top = 8.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
             }
