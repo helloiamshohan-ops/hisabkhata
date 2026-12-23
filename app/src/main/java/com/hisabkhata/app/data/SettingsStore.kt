@@ -16,7 +16,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class AppSettings(
     val userName: String = "",
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val profileImageUri: String? = null,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val banglaDigits: Boolean = true,
     val weekStartSaturday: Boolean = true,
     val onboardingDone: Boolean = false,
@@ -30,6 +31,7 @@ class SettingsStore(private val context: Context) {
     private object Keys {
         val userName = stringPreferencesKey("user_name")
         val themeMode = stringPreferencesKey("theme_mode")
+        val profileImageUri = stringPreferencesKey("profile_image_uri")
         val banglaDigits = booleanPreferencesKey("bangla_digits")
         val weekStartSaturday = booleanPreferencesKey("week_start_saturday")
         val onboardingDone = booleanPreferencesKey("onboarding_done")
@@ -40,9 +42,10 @@ class SettingsStore(private val context: Context) {
     val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
         AppSettings(
             userName = prefs[Keys.userName] ?: "",
+            profileImageUri = prefs[Keys.profileImageUri],
             themeMode = runCatching {
                 ThemeMode.valueOf(prefs[Keys.themeMode] ?: "SYSTEM")
-            }.getOrDefault(ThemeMode.SYSTEM),
+            }.getOrDefault(ThemeMode.LIGHT),
             banglaDigits = prefs[Keys.banglaDigits] ?: true,
             weekStartSaturday = prefs[Keys.weekStartSaturday] ?: true,
             onboardingDone = prefs[Keys.onboardingDone] ?: false,
@@ -53,6 +56,11 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setUserName(name: String) =
         context.dataStore.edit { it[Keys.userName] = name.trim() }
+
+    suspend fun setProfileImageUri(uri: String?) = context.dataStore.edit {
+        if (uri.isNullOrBlank()) it.remove(Keys.profileImageUri)
+        else it[Keys.profileImageUri] = uri
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) =
         context.dataStore.edit { it[Keys.themeMode] = mode.name }
