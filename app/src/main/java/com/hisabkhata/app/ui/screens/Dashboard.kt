@@ -728,7 +728,8 @@ private fun QuickAction(
         Spacer(Modifier.height(8.dp))
         Text(
             label, style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold, maxLines = 1
+            fontWeight = FontWeight.SemiBold, maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
