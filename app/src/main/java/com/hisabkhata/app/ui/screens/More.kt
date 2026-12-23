@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.hisabkhata.app.data.Category
 import com.hisabkhata.app.data.Reminder
-import com.hisabkhata.app.data.ThemeMode
 import com.hisabkhata.app.domain.Money
 import com.hisabkhata.app.domain.formatBanglaDate
 import com.hisabkhata.app.ui.AppState
@@ -303,24 +302,6 @@ fun SettingsScreen(vm: AppViewModel, state: AppState, onBack: () -> Unit, onAbou
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = settings.themeMode == ThemeMode.SYSTEM,
-                    onClick = { vm.setThemeMode(ThemeMode.SYSTEM) },
-                    label = { Text("ফোনের মতো") }
-                )
-                FilterChip(
-                    selected = settings.themeMode == ThemeMode.LIGHT,
-                    onClick = { vm.setThemeMode(ThemeMode.LIGHT) },
-                    label = { Text("হালকা") }
-                )
-                FilterChip(
-                    selected = settings.themeMode == ThemeMode.DARK,
-                    onClick = { vm.setThemeMode(ThemeMode.DARK) },
-                    label = { Text("গাঢ় (ডার্ক)") }
-                )
-            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
