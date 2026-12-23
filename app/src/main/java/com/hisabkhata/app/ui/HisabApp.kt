@@ -171,7 +171,7 @@ fun HisabApp(vm: AppViewModel) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .navigationBarsPadding()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
                             contentAlignment = Alignment.TopCenter
                         ) {
                             Surface(
@@ -180,7 +180,7 @@ fun HisabApp(vm: AppViewModel) {
                                 shadowElevation = 10.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 24.dp)
+                                    .padding(top = 20.dp)
                             ) {
                                 NavigationBar(
                                     containerColor = Color.Transparent,
