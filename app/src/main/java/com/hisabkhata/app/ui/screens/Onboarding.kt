@@ -15,6 +15,11 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Storefront
@@ -140,6 +145,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 fun LockScreen(onUnlock: (String) -> Boolean) {
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    var showPin by remember { mutableStateOf(true) }
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -163,11 +169,28 @@ fun LockScreen(onUnlock: (String) -> Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(24.dp))
-        BanglaTextField(
-            pin, { pin = it.filter { c -> c.isDigit() }.take(8); error = null },
-            label = "পিন",
-            keyboardType = KeyboardType.NumberPassword,
-            error = error
+        androidx.compose.material3.OutlinedTextField(
+            value = pin,
+            onValueChange = { pin = it.filter { c -> c.isDigit() }.take(8); error = null },
+            label = { androidx.compose.material3.Text("পিন") },
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = KeyboardType.Number
+            ),
+            visualTransformation = if (showPin) VisualTransformation.None
+                else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { showPin = !showPin }) {
+                    Icon(
+                        if (showPin) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        contentDescription = if (showPin) "পিন লুকান" else "পিন দেখান"
+                    )
+                }
+            },
+            isError = error != null,
+            supportingText = { if (error != null) androidx.compose.material3.Text(error!!) },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(16.dp))
         Button(
