@@ -1,0 +1,23 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local configuration
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Signing secrets — never commit
+*.jks
+*.keystore
+keystore-password.txt
+
+# Tooling / dependency caches (sandbox-local)
+hisabkhata-tooling/
+local-maven/
+.kotlin/
